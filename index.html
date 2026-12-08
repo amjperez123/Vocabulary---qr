@@ -4,12 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VENDO Vocabulary QR Dictionary</title>
+<title>VENDO Vocabulary Practice</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   font-family: Arial, sans-serif;
@@ -29,14 +27,12 @@ body {
   box-shadow: 0 4px 18px rgba(0,0,0,.10);
 }
 
-h1 {
-  color: #1d4ed8;
-}
+h1 { color: #1d4ed8; }
 
 .word {
   font-size: 42px;
   font-weight: bold;
-  margin: 20px 0;
+  margin: 30px 0;
   color: #111827;
   overflow-wrap: anywhere;
 }
@@ -44,34 +40,52 @@ h1 {
 button {
   border: 0;
   border-radius: 12px;
-  padding: 14px 22px;
-  margin: 8px;
-  font-size: 19px;
+  padding: 14px 18px;
+  margin: 7px;
+  font-size: 17px;
   cursor: pointer;
 }
 
-.listen {
-  background: #dbeafe;
-  color: #1e40af;
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }
 
-.practice {
-  background: #dcfce7;
-  color: #166534;
+.listen { background: #dbeafe; color: #1e40af; }
+.record { background: #fee2e2; color: #991b1b; }
+.stop { background: #e5e7eb; color: #374151; }
+.play { background: #dbeafe; color: #1e40af; }
+.submit { background: #dcfce7; color: #166534; }
+
+.student-bar {
+  background: #eff6ff;
+  color: #1e40af;
+  padding: 16px;
+  border-radius: 14px;
+  margin: 20px 0;
+  font-size: 17px;
+}
+
+.change-id {
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  padding: 9px 14px;
 }
 
 #status {
-  min-height: 32px;
+  min-height: 48px;
   margin-top: 20px;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-#heard {
-  margin-top: 12px;
-  color: #4b5563;
+#attempts {
   font-size: 17px;
+  font-weight: bold;
+  color: #1d4ed8;
+  margin: 18px 0;
 }
 
 .note {
@@ -79,27 +93,6 @@ button {
   font-size: 14px;
   color: #6b7280;
   line-height: 1.5;
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: default;
-}
-
-.student-bar {
-  margin-bottom: 15px;
-  padding: 12px;
-  background: #eff6ff;
-  border-radius: 12px;
-  color: #1e40af;
-  font-size: 15px;
-}
-
-.change-id {
-  font-size: 13px;
-  padding: 8px 12px;
-  background: #e5e7eb;
-  color: #374151;
 }
 
 #idGate {
@@ -135,7 +128,6 @@ button:disabled {
   background: #1d4ed8;
   color: white;
   width: 100%;
-  margin: 0;
 }
 
 #idError {
@@ -150,18 +142,10 @@ button:disabled {
   columns: 2;
 }
 
-@media (max-width: 420px) {
-  .word {
-    font-size: 34px;
-  }
-
-  .card {
-    padding: 24px 16px;
-  }
-
-  .word-list {
-    columns: 1;
-  }
+@media(max-width:420px) {
+  .word { font-size: 34px; }
+  .card { padding: 24px 16px; }
+  .word-list { columns: 1; }
 }
 </style>
 </head>
@@ -170,12 +154,10 @@ button:disabled {
 
 <div class="card" id="app"></div>
 
-<!-- STUDENT ID ENTRY SCREEN -->
 <div id="idGate">
   <div class="id-box">
     <h1>📚 Welcome to VENDO!</h1>
-
-    <p>Enter your assigned Student ID to begin practicing.</p>
+    <p>Enter your assigned Student ID to begin.</p>
 
     <input
       id="studentIdInput"
@@ -189,18 +171,14 @@ button:disabled {
     <button class="continue-btn" id="continueBtn">
       Continue
     </button>
-
-    <p class="note">
-      Please enter the Student ID assigned by your teacher.
-    </p>
   </div>
 </div>
 
 <script>
 
-// ======================================
-// 1. ORIGINAL VENDO VOCABULARY WORD LIST
-// ======================================
+// ===================================
+// 1. ORIGINAL VOCABULARY LIST
+// ===================================
 
 const words = [
 "Traps", "Conflict", "Sad", "Alter", "Quickly",
@@ -228,9 +206,9 @@ const words = [
 ];
 
 
-// ======================================
-// 2. TEXT NORMALIZATION
-// ======================================
+// ===================================
+// 2. HELPER FUNCTIONS
+// ===================================
 
 function normalize(text) {
   return text.toLowerCase()
@@ -239,22 +217,15 @@ function normalize(text) {
     .trim();
 }
 
-
-// ======================================
-// 3. PRONUNCIATION PLAYBACK
-// ======================================
-
 function speak(text) {
-
   if (!("speechSynthesis" in window)) {
-    alert("Your browser does not support pronunciation playback.");
+    alert("Pronunciation playback is not supported.");
     return;
   }
 
   speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
-
   utterance.lang = "en-US";
   utterance.rate = 0.8;
   utterance.pitch = 1;
@@ -263,9 +234,9 @@ function speak(text) {
 }
 
 
-// ======================================
-// 4. QR CODE WORD DETECTION
-// ======================================
+// ===================================
+// 3. QR CODE WORD DETECTION
+// ===================================
 
 const params = new URLSearchParams(location.search);
 const requested = params.get("word");
@@ -277,9 +248,9 @@ const target = requested
 const app = document.getElementById("app");
 
 
-// ======================================
-// 5. STUDENT ID SYSTEM
-// ======================================
+// ===================================
+// 4. STUDENT ID
+// ===================================
 
 let studentId = localStorage.getItem("vendoStudentId") || "";
 
@@ -294,59 +265,39 @@ function showIdGate() {
 }
 
 function saveStudentId() {
+  const entered = idInput.value.trim().replace(/\s+/g, " ");
 
-  const enteredId = idInput.value.trim().replace(/\s+/g, " ");
-
-  if (!/^Student \d{2}$/i.test(enteredId)) {
-
+  if (!/^Student \d{2}$/i.test(entered)) {
     idError.textContent =
-      "Please enter your assigned ID. Example: Student 01";
-
+      "Enter your assigned ID, e.g. Student 01.";
     return;
   }
 
-  studentId = "Student " + enteredId.split(" ")[1];
+  studentId = "Student " + entered.split(" ")[1];
 
   localStorage.setItem("vendoStudentId", studentId);
 
   idGate.style.display = "none";
-
   updateStudentDisplay();
-}
-
-function updateStudentDisplay() {
-
-  const display = document.getElementById("studentDisplay");
-
-  if (display) {
-    display.textContent = "👤 Student ID: " + studentId;
-  }
 }
 
 document.getElementById("continueBtn").onclick = saveStudentId;
 
-idInput.addEventListener("keydown", function(event) {
-
-  if (event.key === "Enter") {
-    saveStudentId();
-  }
-
+idInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") saveStudentId();
 });
 
 
-// ======================================
-// 6. DISPLAY VOCABULARY OR WORD PAGE
-// ======================================
+// ===================================
+// 5. DISPLAY PAGE
+// ===================================
 
 if (!target) {
 
   app.innerHTML = `
-    <h1>📚 Vocabulary QR Dictionary</h1>
-
-    <p>Scan a QR code from your VENDO vocabulary card to practice a word.</p>
-
-    <h3>Available Vocabulary Words</h3>
-
+    <h1>📚 VENDO Vocabulary Dictionary</h1>
+    <p>Scan a vocabulary QR code from your VENDO card.</p>
+    <h3>Available Words</h3>
     <ul class="word-list">
       ${words.map(w => "<li>" + w + "</li>").join("")}
     </ul>
@@ -355,12 +306,10 @@ if (!target) {
 } else {
 
   app.innerHTML = `
-
     <h1>📚 VENDO Vocabulary Practice</h1>
 
     <div class="student-bar">
       <div id="studentDisplay"></div>
-
       <button class="change-id" id="changeIdBtn">
         Change Student ID
       </button>
@@ -369,288 +318,992 @@ if (!target) {
     <div class="word">${target}</div>
 
     <button class="listen" id="listenBtn">
-      🔊 Listen
+      🔊 Listen to Correct Pronunciation
     </button>
 
-    <button class="practice" id="practiceBtn">
-      🎤 Practice
-    </button>
+    <div id="attempts">Submitted Attempts: 0 / 3</div>
+
+    <div>
+      <button class="record" id="recordBtn">
+        🔴 Record
+      </button>
+
+      <button class="stop" id="stopBtn" disabled>
+        ⏹ Stop
+      </button>
+    </div>
+
+    <div>
+      <button class="play" id="playBtn" disabled>
+        ▶ Play Recording
+      </button>
+
+      <button class="submit" id="submitBtn" disabled>
+        ✓ Submit
+      </button>
+    </div>
 
     <div id="status">
-      Listen first, then practice saying the word.
+      Tap Record when you are ready.
     </div>
-
-    <div id="heard"></div>
 
     <div class="note">
-      Listen to the correct pronunciation first.
-      Then tap Practice and say the vocabulary word clearly.
-      Your browser will show the word it recognizes.
-    </div>
+      Record your pronunciation, stop the recording,
+      and listen to your voice before submitting.
 
+      You may submit up to three attempts for each word.
+    </div>
   `;
 
-  // ======================================
-  // 7. STUDENT ID DISPLAY AND CHANGE
-  // ======================================
+  // ===================================
+  // 6. STUDENT DISPLAY
+  // ===================================
+
+  function updateStudentDisplay() {
+    const display = document.getElementById("studentDisplay");
+
+    if (display) {
+      display.textContent = "👤 Student ID: " + studentId;
+    }
+  }
 
   updateStudentDisplay();
 
+  if (!studentId) showIdGate();
+
   document.getElementById("changeIdBtn").onclick = () => {
-
     localStorage.removeItem("vendoStudentId");
-
     studentId = "";
-
+    updateStudentDisplay();
     showIdGate();
-
   };
 
-  if (!studentId) {
-    showIdGate();
+
+  // ===================================
+  // 7. RECORDING ELEMENTS
+  // ===================================
+
+  const recordBtn = document.getElementById("recordBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const playBtn = document.getElementById("playBtn");
+  const submitBtn = document.getElementById("submitBtn");
+  const listenBtn = document.getElementById("listenBtn");
+
+  const status = document.getElementById("status");
+  const attemptsDisplay = document.getElementById("attempts");
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let audioBlob = null;
+  let audioUrl = null;
+  let audioStream = null;
+
+  // Submitted blobs remain available in memory
+  // for a future upload connection.
+  const submittedRecordings = [];
+
+  let recordingReady = false;
+  let isRecording = false;
+
+  const attemptKey = () =>
+    "vendoAttempts_" +
+    normalize(studentId) + "_" +
+    normalize(target);
+
+  let attempts = 0;
+
+  function loadAttempts() {
+    attempts = Number(localStorage.getItem(attemptKey()) || 0);
+    attemptsDisplay.textContent =
+      "Submitted Attempts: " + attempts + " / 3";
+
+    if (attempts >= 3) {
+      recordBtn.disabled = true;
+      status.textContent =
+        "You have completed all three attempts for this word.";
+    }
+  }
+
+  loadAttempts();
+
+
+  // ===================================
+  // 8. CLEAN UP OLD AUDIO
+  // ===================================
+
+  function clearPreviousAudio() {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+      audioUrl = null;
+    }
+
+    audioBlob = null;
+    audioChunks = [];
+    recordingReady = false;
+
+    playBtn.disabled = true;
+    submitBtn.disabled = true;
   }
 
 
-  // ======================================
-  // 8. PRACTICE ELEMENTS
-  // ======================================
+  // ===================================
+  // 9. LISTEN TO CORRECT WORD
+  // ===================================
 
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  const practiceBtn =
-    document.getElementById("practiceBtn");
-
-  const status =
-    document.getElementById("status");
-
-  const heard =
-    document.getElementById("heard");
-
-  let recognition = null;
-  let listening = false;
-  let feedbackShown = false;
-
-
-  // ======================================
-  // 9. LISTEN BUTTON
-  // ======================================
-
-  document.getElementById("listenBtn").onclick = () => {
-
+  listenBtn.onclick = () => {
     if (!studentId) {
       showIdGate();
       return;
     }
 
     speak(target);
+  };
+
+
+  // ===================================
+  // 10. RECORD BUTTON
+  // ===================================
+
+  recordBtn.onclick = async () => {
+
+    if (!studentId) {
+      showIdGate();
+      return;
+    }
+
+    if (attempts >= 3 || isRecording) return;
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia ||
+        !window.MediaRecorder) {
+
+      status.textContent =
+        "Your browser does not support audio recording. Please use an updated browser.";
+      return;
+    }
+
+    clearPreviousAudio();
+
+    try {
+
+      audioStream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+      let options = {};
+
+      if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+        options.mimeType = "audio/webm;codecs=opus";
+      } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+        options.mimeType = "audio/webm";
+      }
+
+      mediaRecorder = new MediaRecorder(audioStream, options);
+
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = event => {
+        if (event.data && event.data.size > 0) {
+          audioChunks.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+
+        audioBlob = new Blob(audioChunks, {
+          type: mediaRecorder.mimeType || "audio/webm"
+        });
+
+        audioUrl = URL.createObjectURL(audioBlob);
+
+        recordingReady = true;
+
+        playBtn.disabled = false;
+        submitBtn.disabled = false;
+
+        status.textContent =
+          "✅ Recording completed! Listen to your recording before submitting.";
+
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+
+      };
+
+      mediaRecorder.start();
+
+      isRecording = true;
+
+      recordBtn.disabled = true;
+      stopBtn.disabled = false;
+      playBtn.disabled = true;
+      submitBtn.disabled = true;
+
+      status.textContent =
+        "🔴 Recording... Say the vocabulary word clearly.";
+
+    } catch (error) {
+
+      status.textContent =
+        "⚠️ Microphone access was not granted. Please allow microphone access and try again.";
+
+      if (audioStream) {
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+      }
+
+      recordBtn.disabled = attempts >= 3;
+
+    }
+  };
+
+
+  // ===================================
+  // 11. STOP BUTTON
+  // ===================================
+
+  stopBtn.onclick = () => {
+
+    if (!mediaRecorder || !isRecording) return;
+
+    isRecording = false;
+
+    stopBtn.disabled = true;
+
+    mediaRecorder.stop();
+
+    recordBtn.disabled = attempts >= 3;
+
+    status.textContent = "Processing your recording...";
 
   };
 
 
-  // ======================================
-  // 10. SPEECH RECOGNITION SUPPORT
-  // ======================================
+  // ===================================
+  // 12. PLAY RECORDING BUTTON
+  // ===================================
 
-  if (!SpeechRecognition) {
+  playBtn.onclick = () => {
 
-    practiceBtn.disabled = true;
+    if (!audioUrl || !recordingReady) return;
 
-    status.textContent =
-      "⚠️ Speech recognition is not supported. Please try Google Chrome.";
+    const playback = new Audio(audioUrl);
 
-  } else {
+    playback.play().catch(() => {
+      status.textContent =
+        "Unable to play the recording. Please try again.";
+    });
 
-    recognition = new SpeechRecognition();
-
-    recognition.lang = "en-US";
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
-    recognition.continuous = false;
+  };
 
 
-    // ======================================
-    // 11. MICROPHONE START
-    // ======================================
+  // ===================================
+  // 13. SUBMIT BUTTON
+  // ===================================
 
-    recognition.onstart = () => {
+  submitBtn.onclick = () => {
 
-      listening = true;
-      feedbackShown = false;
+    if (!recordingReady || !audioBlob || attempts >= 3) {
+      return;
+    }
 
-      heard.textContent = "";
+    // Keep the submitted audio in memory
+    // for the later Google Drive integration.
+    submittedRecordings.push({
+      studentId: studentId,
+      word: target,
+      attempt: attempts + 1,
+      audio: audioBlob,
+      submittedAt: new Date().toISOString()
+    });
+
+    attempts++;
+
+    localStorage.setItem(attemptKey(), String(attempts));
+
+    attemptsDisplay.textContent =
+      "Submitted Attempts: " + attempts + " / 3";
+
+    clearPreviousAudio();
+
+    submitBtn.disabled = true;
+    playBtn.disabled = true;
+    stopBtn.disabled = true;
+
+    if (attempts >= 3) {
+
+      recordBtn.disabled = true;
 
       status.textContent =
-        "🎤 Listening... Say the word now.";
+        "✅ All three attempts have been submitted. You may now proceed to the next vocabulary card.";
 
-      practiceBtn.textContent = "🎤 Listening...";
+    } else {
 
-      practiceBtn.disabled = true;
-
-    };
-
-
-    // ======================================
-    // 12. RECOGNITION RESULT
-    // ======================================
-
-    recognition.onresult = (event) => {
-
-      let finalTranscript = "";
-      let interimTranscript = "";
-
-      for (
-        let i = event.resultIndex;
-        i < event.results.length;
-        i++
-      ) {
-
-        const transcript = event.results[i][0].transcript;
-
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
-        } else {
-          interimTranscript += transcript;
-        }
-
-      }
-
-      const currentTranscript =
-        finalTranscript || interimTranscript;
-
-      if (currentTranscript) {
-
-        heard.textContent =
-          "👂 I heard: " + currentTranscript;
-
-      }
-
-      // Evaluate only the FINAL recognized transcript.
-      // This is speech-to-text matching, NOT phoneme-level
-      // pronunciation scoring.
-
-      if (finalTranscript && !feedbackShown) {
-
-        feedbackShown = true;
-
-        if (normalize(finalTranscript) === normalize(target)) {
-
-          status.textContent =
-            "✅ The recognized word matches! Great job! 🎉";
-
-        } else {
-
-          status.textContent =
-            "❌ Not quite. Listen again and try once more.";
-
-        }
-
-      }
-
-    };
-
-
-    // ======================================
-    // 13. RECOGNITION ERROR
-    // ======================================
-
-    recognition.onerror = (event) => {
-
-      listening = false;
-
-      practiceBtn.disabled = false;
-      practiceBtn.textContent = "🎤 Try Again";
-
-      if (
-        event.error === "not-allowed" ||
-        event.error === "permission-denied"
-      ) {
-
-        status.textContent =
-          "⚠️ Please allow microphone access and try again.";
-
-      } else if (event.error === "no-speech") {
-
-        status.textContent =
-          "🔇 I didn't hear anything. Please try again.";
-
-      } else {
-
-        status.textContent =
-          "⚠️ Recognition problem. Please try again.";
-
-      }
-
-    };
-
-
-    // ======================================
-    // 14. RECOGNITION END
-    // ======================================
-
-    recognition.onend = () => {
-
-      listening = false;
-
-      practiceBtn.disabled = false;
-      practiceBtn.textContent = "🎤 Try Again";
-
-      if (!feedbackShown) {
-
-        if (heard.textContent) {
-
-          status.textContent =
-            "❌ I couldn't clearly recognize the word. Try again!";
-
-        } else {
-
-          status.textContent =
-            "🔇 No speech detected. Tap Try Again.";
-
-        }
-
-      }
-
-    };
-
-
-    // ======================================
-    // 15. PRACTICE BUTTON
-    // ======================================
-
-    practiceBtn.onclick = () => {
-
-      if (!studentId) {
-        showIdGate();
-        return;
-      }
-
-      if (listening || !recognition) return;
+      recordBtn.disabled = false;
 
       status.textContent =
-        "🎤 Starting microphone...";
+        "✅ Attempt " + attempts +
+        " submitted in this browser session. You may record another attempt.";
 
-      heard.textContent = "";
+    }
 
-      try {
-
-        recognition.start();
-
-      } catch (error) {
-
-        status.textContent =
-          "⚠️ Please wait a moment, then try again.";
-
-      }
-
-    };
-
-  }
+  };
 
 }
 
 </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VENDO Vocabulary Practice</title>
 
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  margin: 0;
+  padding: 24px 16px;
+  text-align: center;
+  color: #222;
+}
+
+.card {
+  max-width: 620px;
+  margin: 20px auto;
+  background: white;
+  padding: 30px 22px;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.10);
+}
+
+h1 { color: #1d4ed8; }
+
+.word {
+  font-size: 42px;
+  font-weight: bold;
+  margin: 30px 0;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 7px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.listen { background: #dbeafe; color: #1e40af; }
+.record { background: #fee2e2; color: #991b1b; }
+.stop { background: #e5e7eb; color: #374151; }
+.play { background: #dbeafe; color: #1e40af; }
+.submit { background: #dcfce7; color: #166534; }
+
+.student-bar {
+  background: #eff6ff;
+  color: #1e40af;
+  padding: 16px;
+  border-radius: 14px;
+  margin: 20px 0;
+  font-size: 17px;
+}
+
+.change-id {
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  padding: 9px 14px;
+}
+
+#status {
+  min-height: 48px;
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+#attempts {
+  font-size: 17px;
+  font-weight: bold;
+  color: #1d4ed8;
+  margin: 18px 0;
+}
+
+.note {
+  margin-top: 22px;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+#idGate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #f4f7fb;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.id-box {
+  background: white;
+  padding: 30px 22px;
+  border-radius: 18px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 4px 18px rgba(0,0,0,.10);
+}
+
+.id-box input {
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+.continue-btn {
+  background: #1d4ed8;
+  color: white;
+  width: 100%;
+}
+
+#idError {
+  color: #dc2626;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+.word-list {
+  text-align: left;
+  line-height: 1.8;
+  columns: 2;
+}
+
+@media(max-width:420px) {
+  .word { font-size: 34px; }
+  .card { padding: 24px 16px; }
+  .word-list { columns: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="app"></div>
+
+<div id="idGate">
+  <div class="id-box">
+    <h1>📚 Welcome to VENDO!</h1>
+    <p>Enter your assigned Student ID to begin.</p>
+
+    <input
+      id="studentIdInput"
+      type="text"
+      placeholder="Example: Student 01"
+      autocomplete="off"
+    >
+
+    <p id="idError"></p>
+
+    <button class="continue-btn" id="continueBtn">
+      Continue
+    </button>
+  </div>
+</div>
+
+<script>
+
+// ===================================
+// 1. ORIGINAL VOCABULARY LIST
+// ===================================
+
+const words = [
+"Traps", "Conflict", "Sad", "Alter", "Quickly",
+"Big", "Pair", "Lucky", "Authority", "Mandatory",
+"Fortunate", "Shelter", "Biology", "Population",
+"Pollution", "Extinct", "Summarize", "Central Idea",
+"Snares", "Blocked", "Wardrobes", "Tired", "Worried",
+"Excited", "Site", "Vocal", "Shiny", "Dreaded",
+"Dumbfounded", "Frightened", "Active", "Severe",
+"Happy", "Angry", "Brave", "Calm", "Clean",
+"Clever", "Danger", "Empty", "Famous", "Friend",
+"Honest", "Kind", "Large", "Little", "Strong",
+"Useful", "Answer", "Begin", "Choose", "Common",
+"Create", "Different", "Early", "Enough", "Important",
+"Learn", "Listen", "Message", "Notice", "Protect",
+"Remember", "Simple", "Travel", "Understand", "Arrange",
+"Attempt", "Benefit", "Compare", "Complete", "Discover",
+"Evidence", "Frequent", "Identify", "Increase", "Observe",
+"Require", "Accurate", "Complex", "Essential",
+"Significant", "Approach", "Consequence", "Demonstrate",
+"Interpret", "Phenomenon", "Sustainable",
+"Compassionate", "Extraordinary", "Unprecedented",
+"Adapt", "Analyze", "Clarify", "Cooperate", "Describe",
+"Determine", "Efficient", "Evaluate", "Generate"
+];
+
+
+// ===================================
+// 2. HELPER FUNCTIONS
+// ===================================
+
+function normalize(text) {
+  return text.toLowerCase()
+    .replace(/[^a-z0-9 ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("Pronunciation playback is not supported.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.8;
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+}
+
+
+// ===================================
+// 3. QR CODE WORD DETECTION
+// ===================================
+
+const params = new URLSearchParams(location.search);
+const requested = params.get("word");
+
+const target = requested
+  ? words.find(w => normalize(w) === normalize(requested))
+  : null;
+
+const app = document.getElementById("app");
+
+
+// ===================================
+// 4. STUDENT ID
+// ===================================
+
+let studentId = localStorage.getItem("vendoStudentId") || "";
+
+const idGate = document.getElementById("idGate");
+const idInput = document.getElementById("studentIdInput");
+const idError = document.getElementById("idError");
+
+function showIdGate() {
+  idGate.style.display = "flex";
+  idInput.value = "";
+  idError.textContent = "";
+}
+
+function saveStudentId() {
+  const entered = idInput.value.trim().replace(/\s+/g, " ");
+
+  if (!/^Student \d{2}$/i.test(entered)) {
+    idError.textContent =
+      "Enter your assigned ID, e.g. Student 01.";
+    return;
+  }
+
+  studentId = "Student " + entered.split(" ")[1];
+
+  localStorage.setItem("vendoStudentId", studentId);
+
+  idGate.style.display = "none";
+  updateStudentDisplay();
+}
+
+document.getElementById("continueBtn").onclick = saveStudentId;
+
+idInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") saveStudentId();
+});
+
+
+// ===================================
+// 5. DISPLAY PAGE
+// ===================================
+
+if (!target) {
+
+  app.innerHTML = `
+    <h1>📚 VENDO Vocabulary Dictionary</h1>
+    <p>Scan a vocabulary QR code from your VENDO card.</p>
+    <h3>Available Words</h3>
+    <ul class="word-list">
+      ${words.map(w => "<li>" + w + "</li>").join("")}
+    </ul>
+  `;
+
+} else {
+
+  app.innerHTML = `
+    <h1>📚 VENDO Vocabulary Practice</h1>
+
+    <div class="student-bar">
+      <div id="studentDisplay"></div>
+      <button class="change-id" id="changeIdBtn">
+        Change Student ID
+      </button>
+    </div>
+
+    <div class="word">${target}</div>
+
+    <button class="listen" id="listenBtn">
+      🔊 Listen to Correct Pronunciation
+    </button>
+
+    <div id="attempts">Submitted Attempts: 0 / 3</div>
+
+    <div>
+      <button class="record" id="recordBtn">
+        🔴 Record
+      </button>
+
+      <button class="stop" id="stopBtn" disabled>
+        ⏹ Stop
+      </button>
+    </div>
+
+    <div>
+      <button class="play" id="playBtn" disabled>
+        ▶ Play Recording
+      </button>
+
+      <button class="submit" id="submitBtn" disabled>
+        ✓ Submit
+      </button>
+    </div>
+
+    <div id="status">
+      Tap Record when you are ready.
+    </div>
+
+    <div class="note">
+      Record your pronunciation, stop the recording,
+      and listen to your voice before submitting.
+
+      You may submit up to three attempts for each word.
+    </div>
+  `;
+
+  // ===================================
+  // 6. STUDENT DISPLAY
+  // ===================================
+
+  function updateStudentDisplay() {
+    const display = document.getElementById("studentDisplay");
+
+    if (display) {
+      display.textContent = "👤 Student ID: " + studentId;
+    }
+  }
+
+  updateStudentDisplay();
+
+  if (!studentId) showIdGate();
+
+  document.getElementById("changeIdBtn").onclick = () => {
+    localStorage.removeItem("vendoStudentId");
+    studentId = "";
+    updateStudentDisplay();
+    showIdGate();
+  };
+
+
+  // ===================================
+  // 7. RECORDING ELEMENTS
+  // ===================================
+
+  const recordBtn = document.getElementById("recordBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const playBtn = document.getElementById("playBtn");
+  const submitBtn = document.getElementById("submitBtn");
+  const listenBtn = document.getElementById("listenBtn");
+
+  const status = document.getElementById("status");
+  const attemptsDisplay = document.getElementById("attempts");
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let audioBlob = null;
+  let audioUrl = null;
+  let audioStream = null;
+
+  // Submitted blobs remain available in memory
+  // for a future upload connection.
+  const submittedRecordings = [];
+
+  let recordingReady = false;
+  let isRecording = false;
+
+  const attemptKey = () =>
+    "vendoAttempts_" +
+    normalize(studentId) + "_" +
+    normalize(target);
+
+  let attempts = 0;
+
+  function loadAttempts() {
+    attempts = Number(localStorage.getItem(attemptKey()) || 0);
+    attemptsDisplay.textContent =
+      "Submitted Attempts: " + attempts + " / 3";
+
+    if (attempts >= 3) {
+      recordBtn.disabled = true;
+      status.textContent =
+        "You have completed all three attempts for this word.";
+    }
+  }
+
+  loadAttempts();
+
+
+  // ===================================
+  // 8. CLEAN UP OLD AUDIO
+  // ===================================
+
+  function clearPreviousAudio() {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+      audioUrl = null;
+    }
+
+    audioBlob = null;
+    audioChunks = [];
+    recordingReady = false;
+
+    playBtn.disabled = true;
+    submitBtn.disabled = true;
+  }
+
+
+  // ===================================
+  // 9. LISTEN TO CORRECT WORD
+  // ===================================
+
+  listenBtn.onclick = () => {
+    if (!studentId) {
+      showIdGate();
+      return;
+    }
+
+    speak(target);
+  };
+
+
+  // ===================================
+  // 10. RECORD BUTTON
+  // ===================================
+
+  recordBtn.onclick = async () => {
+
+    if (!studentId) {
+      showIdGate();
+      return;
+    }
+
+    if (attempts >= 3 || isRecording) return;
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia ||
+        !window.MediaRecorder) {
+
+      status.textContent =
+        "Your browser does not support audio recording. Please use an updated browser.";
+      return;
+    }
+
+    clearPreviousAudio();
+
+    try {
+
+      audioStream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+      let options = {};
+
+      if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+        options.mimeType = "audio/webm;codecs=opus";
+      } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+        options.mimeType = "audio/webm";
+      }
+
+      mediaRecorder = new MediaRecorder(audioStream, options);
+
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = event => {
+        if (event.data && event.data.size > 0) {
+          audioChunks.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+
+        audioBlob = new Blob(audioChunks, {
+          type: mediaRecorder.mimeType || "audio/webm"
+        });
+
+        audioUrl = URL.createObjectURL(audioBlob);
+
+        recordingReady = true;
+
+        playBtn.disabled = false;
+        submitBtn.disabled = false;
+
+        status.textContent =
+          "✅ Recording completed! Listen to your recording before submitting.";
+
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+
+      };
+
+      mediaRecorder.start();
+
+      isRecording = true;
+
+      recordBtn.disabled = true;
+      stopBtn.disabled = false;
+      playBtn.disabled = true;
+      submitBtn.disabled = true;
+
+      status.textContent =
+        "🔴 Recording... Say the vocabulary word clearly.";
+
+    } catch (error) {
+
+      status.textContent =
+        "⚠️ Microphone access was not granted. Please allow microphone access and try again.";
+
+      if (audioStream) {
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+      }
+
+      recordBtn.disabled = attempts >= 3;
+
+    }
+  };
+
+
+  // ===================================
+  // 11. STOP BUTTON
+  // ===================================
+
+  stopBtn.onclick = () => {
+
+    if (!mediaRecorder || !isRecording) return;
+
+    isRecording = false;
+
+    stopBtn.disabled = true;
+
+    mediaRecorder.stop();
+
+    recordBtn.disabled = attempts >= 3;
+
+    status.textContent = "Processing your recording...";
+
+  };
+
+
+  // ===================================
+  // 12. PLAY RECORDING BUTTON
+  // ===================================
+
+  playBtn.onclick = () => {
+
+    if (!audioUrl || !recordingReady) return;
+
+    const playback = new Audio(audioUrl);
+
+    playback.play().catch(() => {
+      status.textContent =
+        "Unable to play the recording. Please try again.";
+    });
+
+  };
+
+
+  // ===================================
+  // 13. SUBMIT BUTTON
+  // ===================================
+
+  submitBtn.onclick = () => {
+
+    if (!recordingReady || !audioBlob || attempts >= 3) {
+      return;
+    }
+
+    // Keep the submitted audio in memory
+    // for the later Google Drive integration.
+    submittedRecordings.push({
+      studentId: studentId,
+      word: target,
+      attempt: attempts + 1,
+      audio: audioBlob,
+      submittedAt: new Date().toISOString()
+    });
+
+    attempts++;
+
+    localStorage.setItem(attemptKey(), String(attempts));
+
+    attemptsDisplay.textContent =
+      "Submitted Attempts: " + attempts + " / 3";
+
+    clearPreviousAudio();
+
+    submitBtn.disabled = true;
+    playBtn.disabled = true;
+    stopBtn.disabled = true;
+
+    if (attempts >= 3) {
+
+      recordBtn.disabled = true;
+
+      status.textContent =
+        "✅ All three attempts have been submitted. You may now proceed to the next vocabulary card.";
+
+    } else {
+
+      recordBtn.disabled = false;
+
+      status.textContent =
+        "✅ Attempt " + attempts +
+        " submitted in this browser session. You may record another attempt.";
+
+    }
+
+  };
+
+}
+
+</script>
 </body>
 </html>
