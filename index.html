@@ -4,9 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vocabulary QR Dictionary</title>
+<title>VENDO Vocabulary QR Dictionary</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f4f7fb;
@@ -34,6 +38,7 @@ h1 {
   font-weight: bold;
   margin: 20px 0;
   color: #111827;
+  overflow-wrap: anywhere;
 }
 
 button {
@@ -80,13 +85,122 @@ button:disabled {
   opacity: .6;
   cursor: default;
 }
+
+.student-bar {
+  margin-bottom: 15px;
+  padding: 12px;
+  background: #eff6ff;
+  border-radius: 12px;
+  color: #1e40af;
+  font-size: 15px;
+}
+
+.change-id {
+  font-size: 13px;
+  padding: 8px 12px;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+#idGate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #f4f7fb;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.id-box {
+  background: white;
+  padding: 30px 22px;
+  border-radius: 18px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 4px 18px rgba(0,0,0,.10);
+}
+
+.id-box input {
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+.continue-btn {
+  background: #1d4ed8;
+  color: white;
+  width: 100%;
+  margin: 0;
+}
+
+#idError {
+  color: #dc2626;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+.word-list {
+  text-align: left;
+  line-height: 1.8;
+  columns: 2;
+}
+
+@media (max-width: 420px) {
+  .word {
+    font-size: 34px;
+  }
+
+  .card {
+    padding: 24px 16px;
+  }
+
+  .word-list {
+    columns: 1;
+  }
+}
 </style>
 </head>
 
 <body>
+
 <div class="card" id="app"></div>
 
+<!-- STUDENT ID ENTRY SCREEN -->
+<div id="idGate">
+  <div class="id-box">
+    <h1>📚 Welcome to VENDO!</h1>
+
+    <p>Enter your assigned Student ID to begin practicing.</p>
+
+    <input
+      id="studentIdInput"
+      type="text"
+      placeholder="Example: Student 01"
+      autocomplete="off"
+    >
+
+    <p id="idError"></p>
+
+    <button class="continue-btn" id="continueBtn">
+      Continue
+    </button>
+
+    <p class="note">
+      Please enter the Student ID assigned by your teacher.
+    </p>
+  </div>
+</div>
+
 <script>
+
+// ======================================
+// 1. ORIGINAL VENDO VOCABULARY WORD LIST
+// ======================================
 
 const words = [
 "Traps", "Conflict", "Sad", "Alter", "Quickly",
@@ -113,6 +227,11 @@ const words = [
 "Determine", "Efficient", "Evaluate", "Generate"
 ];
 
+
+// ======================================
+// 2. TEXT NORMALIZATION
+// ======================================
+
 function normalize(text) {
   return text.toLowerCase()
     .replace(/[^a-z0-9 ]/g, "")
@@ -120,7 +239,13 @@ function normalize(text) {
     .trim();
 }
 
+
+// ======================================
+// 3. PRONUNCIATION PLAYBACK
+// ======================================
+
 function speak(text) {
+
   if (!("speechSynthesis" in window)) {
     alert("Your browser does not support pronunciation playback.");
     return;
@@ -129,12 +254,18 @@ function speak(text) {
   speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
+
   utterance.lang = "en-US";
   utterance.rate = 0.8;
   utterance.pitch = 1;
 
   speechSynthesis.speak(utterance);
 }
+
+
+// ======================================
+// 4. QR CODE WORD DETECTION
+// ======================================
 
 const params = new URLSearchParams(location.search);
 const requested = params.get("word");
@@ -145,18 +276,95 @@ const target = requested
 
 const app = document.getElementById("app");
 
+
+// ======================================
+// 5. STUDENT ID SYSTEM
+// ======================================
+
+let studentId = localStorage.getItem("vendoStudentId") || "";
+
+const idGate = document.getElementById("idGate");
+const idInput = document.getElementById("studentIdInput");
+const idError = document.getElementById("idError");
+
+function showIdGate() {
+  idGate.style.display = "flex";
+  idInput.value = "";
+  idError.textContent = "";
+}
+
+function saveStudentId() {
+
+  const enteredId = idInput.value.trim().replace(/\s+/g, " ");
+
+  if (!/^Student \d{2}$/i.test(enteredId)) {
+
+    idError.textContent =
+      "Please enter your assigned ID. Example: Student 01";
+
+    return;
+  }
+
+  studentId = "Student " + enteredId.split(" ")[1];
+
+  localStorage.setItem("vendoStudentId", studentId);
+
+  idGate.style.display = "none";
+
+  updateStudentDisplay();
+}
+
+function updateStudentDisplay() {
+
+  const display = document.getElementById("studentDisplay");
+
+  if (display) {
+    display.textContent = "👤 Student ID: " + studentId;
+  }
+}
+
+document.getElementById("continueBtn").onclick = saveStudentId;
+
+idInput.addEventListener("keydown", function(event) {
+
+  if (event.key === "Enter") {
+    saveStudentId();
+  }
+
+});
+
+
+// ======================================
+// 6. DISPLAY VOCABULARY OR WORD PAGE
+// ======================================
+
 if (!target) {
 
-  app.innerHTML =
-    "<h1>📚 Vocabulary QR Dictionary</h1>" +
-    "<p>Scan a QR code to practice a word.</p><ul>" +
-    words.map(w => "<li>" + w + "</li>").join("") +
-    "</ul>";
+  app.innerHTML = `
+    <h1>📚 Vocabulary QR Dictionary</h1>
+
+    <p>Scan a QR code from your VENDO vocabulary card to practice a word.</p>
+
+    <h3>Available Vocabulary Words</h3>
+
+    <ul class="word-list">
+      ${words.map(w => "<li>" + w + "</li>").join("")}
+    </ul>
+  `;
 
 } else {
 
   app.innerHTML = `
-    <h1>📚 Vocabulary Practice</h1>
+
+    <h1>📚 VENDO Vocabulary Practice</h1>
+
+    <div class="student-bar">
+      <div id="studentDisplay"></div>
+
+      <button class="change-id" id="changeIdBtn">
+        Change Student ID
+      </button>
+    </div>
 
     <div class="word">${target}</div>
 
@@ -169,17 +377,43 @@ if (!target) {
     </button>
 
     <div id="status">
-      Tap Practice, then say the word clearly.
+      Listen first, then practice saying the word.
     </div>
 
     <div id="heard"></div>
 
     <div class="note">
-      Listen first, then say the word clearly.
-      Feedback appears automatically when your browser
-      recognizes your speech. Tap Try Again to practice again.
+      Listen to the correct pronunciation first.
+      Then tap Practice and say the vocabulary word clearly.
+      Your browser will show the word it recognizes.
     </div>
+
   `;
+
+  // ======================================
+  // 7. STUDENT ID DISPLAY AND CHANGE
+  // ======================================
+
+  updateStudentDisplay();
+
+  document.getElementById("changeIdBtn").onclick = () => {
+
+    localStorage.removeItem("vendoStudentId");
+
+    studentId = "";
+
+    showIdGate();
+
+  };
+
+  if (!studentId) {
+    showIdGate();
+  }
+
+
+  // ======================================
+  // 8. PRACTICE ELEMENTS
+  // ======================================
 
   const SpeechRecognition =
     window.SpeechRecognition ||
@@ -198,8 +432,26 @@ if (!target) {
   let listening = false;
   let feedbackShown = false;
 
-  document.getElementById("listenBtn").onclick =
-    () => speak(target);
+
+  // ======================================
+  // 9. LISTEN BUTTON
+  // ======================================
+
+  document.getElementById("listenBtn").onclick = () => {
+
+    if (!studentId) {
+      showIdGate();
+      return;
+    }
+
+    speak(target);
+
+  };
+
+
+  // ======================================
+  // 10. SPEECH RECOGNITION SUPPORT
+  // ======================================
 
   if (!SpeechRecognition) {
 
@@ -217,6 +469,11 @@ if (!target) {
     recognition.maxAlternatives = 1;
     recognition.continuous = false;
 
+
+    // ======================================
+    // 11. MICROPHONE START
+    // ======================================
+
     recognition.onstart = () => {
 
       listening = true;
@@ -227,18 +484,27 @@ if (!target) {
       status.textContent =
         "🎤 Listening... Say the word now.";
 
-      practiceBtn.textContent =
-        "🎤 Listening...";
+      practiceBtn.textContent = "🎤 Listening...";
 
       practiceBtn.disabled = true;
+
     };
+
+
+    // ======================================
+    // 12. RECOGNITION RESULT
+    // ======================================
 
     recognition.onresult = (event) => {
 
       let finalTranscript = "";
       let interimTranscript = "";
 
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
 
         const transcript = event.results[i][0].transcript;
 
@@ -247,51 +513,47 @@ if (!target) {
         } else {
           interimTranscript += transcript;
         }
+
       }
 
       const currentTranscript =
         finalTranscript || interimTranscript;
 
       if (currentTranscript) {
+
         heard.textContent =
           "👂 I heard: " + currentTranscript;
+
       }
 
-      const expected = normalize(target);
+      // Evaluate only the FINAL recognized transcript.
+      // This is speech-to-text matching, NOT phoneme-level
+      // pronunciation scoring.
 
-      // Give early positive feedback when the
-      // browser recognizes the complete target word.
-      if (
-        interimTranscript &&
-        normalize(interimTranscript) === expected &&
-        !feedbackShown
-      ) {
-
-        feedbackShown = true;
-
-        status.textContent =
-          "✅ Correct! Great job! 🎉";
-
-        return;
-      }
-
-      // Check the final recognized result.
       if (finalTranscript && !feedbackShown) {
 
         feedbackShown = true;
 
-        if (normalize(finalTranscript) === expected) {
+        if (normalize(finalTranscript) === normalize(target)) {
 
           status.textContent =
-            "✅ Correct! Great job! 🎉";
+            "✅ The recognized word matches! Great job! 🎉";
 
         } else {
 
           status.textContent =
-            "❌ Not quite. Try again! Listen to the word and practice once more.";
+            "❌ Not quite. Listen again and try once more.";
+
         }
+
       }
+
     };
+
+
+    // ======================================
+    // 13. RECOGNITION ERROR
+    // ======================================
 
     recognition.onerror = (event) => {
 
@@ -317,8 +579,15 @@ if (!target) {
 
         status.textContent =
           "⚠️ Recognition problem. Please try again.";
+
       }
+
     };
+
+
+    // ======================================
+    // 14. RECOGNITION END
+    // ======================================
 
     recognition.onend = () => {
 
@@ -338,11 +607,24 @@ if (!target) {
 
           status.textContent =
             "🔇 No speech detected. Tap Try Again.";
+
         }
+
       }
+
     };
 
+
+    // ======================================
+    // 15. PRACTICE BUTTON
+    // ======================================
+
     practiceBtn.onclick = () => {
+
+      if (!studentId) {
+        showIdGate();
+        return;
+      }
 
       if (listening || !recognition) return;
 
@@ -359,11 +641,16 @@ if (!target) {
 
         status.textContent =
           "⚠️ Please wait a moment, then try again.";
+
       }
+
     };
+
   }
+
 }
 
 </script>
+
 </body>
 </html>
